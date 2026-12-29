@@ -64,6 +64,14 @@ export default async (req) => {
 
   if (req.headers.get("x-api-key") !== process.env.API_KEY) return json({ error: "unauthorized" }, 401);
 
+  if (url.pathname === "/api/token") {
+    try {
+      return json({ access_token: await getAccessToken(store) });
+    } catch (e) {
+      return json({ error: String(e) }, 500);
+    }
+  }
+
   if (url.pathname === "/api/register-partner") {
     try {
       const data = await tokenRequest({ grant_type: "client_credentials", scope: "openid vehicle_device_data vehicle_cmds vehicle_charging_cmds" });
